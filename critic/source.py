@@ -125,6 +125,7 @@ def manual_post(link):
         "published": time.time(),
         "chat_id": config.TELEGRAM_GROUP,
         "reply_to": int(d.group(1)),
-        "queued_at": 0,     # goes to the front of the queue
+        "queued_at": time.time(),
+        "manual": True,     # processed before everything else in the queue
         "tries": 0,
     }
