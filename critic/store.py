@@ -62,6 +62,8 @@ class Store:
             return []
 
     def save(self):
+        if config.DRY_RUN:   # preview runs leave the memory untouched
+            return
         cutoff = time.time() - 21 * 86400
         self.state["seen"] = {k: v for k, v in self.state["seen"].items() if v > cutoff}
         keep = {(datetime.now(TZ) - timedelta(days=d)).strftime("%Y-%m-%d") for d in range(3)}
