@@ -29,24 +29,58 @@ def _items(v):
     return "\n".join(out)
 
 
-def build_comment(crit, thread_title):
-    """The critic's comment under a channel post (the post itself is right above it)."""
-    parts = ["🧐 <b>نظر منتقد تک‌پرسو</b>",
-             f"⚖️ <b>جمع‌بندی:</b> {esc(crit.get('verdict'))}"]
-    if crit.get("new"):
-        parts.append(f"🆕 <b>چه چیزی واقعاً تازه است:</b> {esc(crit['new'])}")
-    for key, label in (("strengths", "✅ <b>نقاط قوت</b>"), ("weaknesses", "⚠️ <b>ایرادها</b>"),
-                       ("missing", "🕳 <b>آنچه گفته نشده</b>")):
-        body = _items(crit.get(key))
-        if body:
-            parts.append(f"{label}\n{body}")
-    if crit.get("context"):
-        where = f" «{esc(thread_title)}»" if thread_title else ""
-        parts.append(f"🧭 <b>در مسیر{where}:</b> {esc(crit['context'])}")
-    if crit.get("stance"):
-        parts.append(f"📌 <b>موضع منتقد:</b> {esc(crit['stance'])}")
-    msg = "\n\n".join(parts)
+MOODS = ["🙄", "😒", "🤨", "😤", "🧐", "👏", "🔥", "💀", "🤡", "☕"]
+
+
+def _bare(e):
+    return (e or "").replace("\ufe0f", "").strip()
+
+
+def build_comment(comment, mood="", emoji_ids=None):
+    """The critic's comment: his mood emoji (animated when the group's emoji pack has it), then his words."""
+    mood = mood if _bare(mood) in {_bare(m) for m in MOODS} else "🧐"
+    eid = (emoji_ids or {}).get(_bare(mood))
+    head = f'<tg-emoji emoji-id="{eid}">{mood}</tg-emoji>' if eid else mood
+    paras = [p.strip() for p in re.split(r"\n\s*\n", str(comment or "").strip()) if p.strip()]
+    body = "\n\n".join(esc(re.sub(r"\s*\n\s*", " ", p)) for p in paras)
+    msg = f"{head} {body}"
     return msg if len(msg) <= 4000 else msg[:3990] + "…"
+
+
+_emoji_cache = None
+
+
+def group_emoji_ids():
+    """Map plain emoji -> custom (premium, often animated) emoji id from the group's emoji pack.
+
+    Telegram lets bots use custom emoji in a group only from the pack that group has chosen
+    (a boosted group's "Group Emoji Pack"), so this returns {} until the group sets one.
+    CUSTOM_EMOJI_IDS (e.g. "🙄=5368...,🔥=5367...") can add ids for bots allowed to use any pack.
+    """
+    global _emoji_cache
+    if _emoji_cache is not None:
+        return _emoji_cache
+    ids = {}
+    for pair in config.CUSTOM_EMOJI_IDS.split(","):
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            if v.strip().isdigit():
+                ids[_bare(k)] = v.strip()
+    if config.TELEGRAM_BOT_TOKEN and not config.DRY_RUN:
+        try:
+            chat = _api("getChat", {"chat_id": config.TELEGRAM_GROUP})
+            name = (chat or {}).get("custom_emoji_sticker_set_name")
+            if name:
+                pack = _api("getStickerSet", {"name": name})
+                for st in (pack or {}).get("stickers", []):
+                    e, cid = _bare(st.get("emoji")), st.get("custom_emoji_id")
+                    if e and cid and e not in ids:
+                        ids[e] = cid
+                print(f"group emoji pack: {name} ({len(ids)} emoji)")
+        except Exception as e:
+            print("note: could not read the group's emoji pack:", e)
+    _emoji_cache = ids
+    return ids
 
 
 class TelegramError(Exception):
@@ -114,6 +148,9 @@ def send(text, chat_id, html_mode=True, reply_to=None):
     try:
         _api("sendMessage", body)
     except TelegramError as e:
+        if html_mode and "<tg-emoji" in text and "emoji" in str(e).lower():   # custom emoji refused
+            return send(re.sub(r'<tg-emoji emoji-id="\d+">(.*?)</tg-emoji>', r"\1", text), chat_id,
+                        html_mode=True, reply_to=reply_to)
         if html_mode and "parse entities" in str(e):   # broken HTML: resend as plain text
             plain = re.sub(r"<[^>]+>", "", text)
             return send(html.unescape(plain), chat_id, html_mode=False, reply_to=reply_to)
