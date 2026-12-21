@@ -34,9 +34,8 @@ def validate_critique(text):
     o = llm.parse_json(text)
     if o.get("skip") is True:
         return o
-    c = o.get("critique") or {}
-    if not str(c.get("verdict", "")).strip():
-        raise ValueError("critique without verdict")
+    if len(str(o.get("comment", "")).strip()) < 40:
+        raise ValueError("reply without a real comment")
     return o
 
 
@@ -61,7 +60,7 @@ def critique_item(store, router, item):
     out, model = router.complete(config.CRITIC_CHAIN, prompt, temperature=0.6, validate=validate_critique)
     if out.get("skip") is True:
         return "skipped"
-    crit, mem = out.get("critique") or {}, out.get("memory") or {}
+    mem = out.get("memory") or {}
 
     entities = [str(e).lower().strip() for e in (mem.get("entities") or []) if str(e).strip()][:6]
     key = slug(mem.get("thread_key"))
@@ -71,7 +70,8 @@ def critique_item(store, router, item):
     thread_title = store.threads[key]["title"] if key else ""
 
     try:
-        telegram.send(telegram.build_comment(crit, thread_title), item["chat_id"], reply_to=item["reply_to"])
+        comment = telegram.build_comment(out.get("comment"), out.get("mood"), telegram.group_emoji_ids())
+        telegram.send(comment, item["chat_id"], reply_to=item["reply_to"])
     except telegram.TelegramError as e:
         if "message to be replied not found" in str(e).lower():   # the post was deleted meanwhile
             print("post was deleted, skipping:", item["title"], "|", e)
@@ -85,7 +85,8 @@ def critique_item(store, router, item):
                      "topic": mem.get("topic") if mem.get("topic") in TOPICS else "other",
                      "fact": str(mem.get("fact") or item["title"]).strip()})
     store.add_critique({"id": item["id"], "date": now, "thread_key": key, "title_fa": item["title"],
-                        "verdict": str(crit.get("verdict", "")).strip(), "stance": str(crit.get("stance", "")).strip(),
+                        "verdict": str(out.get("verdict", "")).strip(), "stance": str(out.get("stance", "")).strip(),
+                        "comment": str(out.get("comment", "")).strip(), "mood": out.get("mood", ""),
                         "model": model, "full_text": full, "post": item.get("post_link", "")})
     return model
 
@@ -167,8 +168,8 @@ def main():
         store.save()
         return
 
-    manual = os.getenv("MANUAL_POST", "").strip()
-    if manual:   # "Run workflow" with a post link: critique that one post now
+    # "Run workflow" with one or more post links: critique those posts now
+    for manual in os.getenv("MANUAL_POST", "").replace(",", " ").split():
         try:
             item = source.manual_post(manual)
             store.state["queue"] = [q for q in store.state["queue"] if q["id"] != item["id"]]
