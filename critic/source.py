@@ -86,6 +86,11 @@ def _get(url):
         return r.read().decode("utf-8", errors="replace")
 
 
+def _norm(t):
+    """First 80 letters of a text, without spaces or invisible marks, for comparing two copies."""
+    return re.sub(r"[\s\u200c\u200e\u200f]+", "", t)[:80]
+
+
 def manual_post(link):
     """Build a queue item for any public channel post, e.g. https://t.me/Techpressoo/1794.
 
@@ -111,6 +116,23 @@ def manual_post(link):
     d = re.search(r'data-post-id="(\d+)"', disc)
     if not d:
         raise ValueError("this post has no comments section (or it could not be read)")
+    # The widget gives the id of a comment (or of the post itself when there are none).
+    # The post's copy in the group comes just before its comments: walk back to the message
+    # whose text is the post's text.
+    group = config.TELEGRAM_GROUP.lstrip("@")
+    want = _norm(text)
+    root = None
+    for gid in range(int(d.group(1)), max(int(d.group(1)) - 40, 0), -1):
+        try:
+            g = _get(f"https://t.me/{group}/{gid}?embed=1")
+        except Exception:
+            continue
+        gt = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)</div>', g)
+        if gt and _norm(_html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", gt.group(1))))) == want:
+            root = gid
+            break
+    if root is None:
+        raise ValueError(f"could not find this post's copy in {config.TELEGRAM_GROUP}")
 
     urls = [u for u in links + URL_RE.findall(text) if u.startswith("http")
             and not re.match(r"https?://(t\.me|telegram\.me)/", u)]
@@ -124,7 +146,7 @@ def manual_post(link):
         "kind": "post",
         "published": time.time(),
         "chat_id": config.TELEGRAM_GROUP,
-        "reply_to": int(d.group(1)),
+        "reply_to": root,
         "queued_at": time.time(),
         "manual": True,     # processed before everything else in the queue
         "tries": 0,
