@@ -110,7 +110,7 @@ class Store:
         return before - len(self.state["queue"])
 
     def next_items(self):
-        return sorted(self.state["queue"], key=lambda q: q["queued_at"])
+        return sorted(self.state["queue"], key=lambda q: (not q.get("manual"), q["queued_at"]))
 
     def done(self, item_id):
         self.state["queue"] = [q for q in self.state["queue"] if q["id"] != item_id]
