@@ -73,8 +73,8 @@ def critique_item(store, router, item):
     try:
         telegram.send(telegram.build_comment(crit, thread_title), item["chat_id"], reply_to=item["reply_to"])
     except telegram.TelegramError as e:
-        if "not found" in str(e).lower():   # the post was deleted meanwhile
-            print("post was deleted, skipping:", item["title"])
+        if "message to be replied not found" in str(e).lower():   # the post was deleted meanwhile
+            print("post was deleted, skipping:", item["title"], "|", e)
             return "skipped"
         raise
 
