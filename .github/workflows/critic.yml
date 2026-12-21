@@ -28,6 +28,7 @@ jobs:
 
       - name: Run critic
         env:
+          PYTHONUNBUFFERED: "1"
           CRITIC_GEMINI_API_KEY: ${{ secrets.CRITIC_GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
