@@ -1,10 +1,10 @@
-"""One run of the critic: read feeds -> critique queued news -> (at night) summarise storylines."""
+"""One run of the critic: read new channel posts -> comment a critique under each -> (at night) summarise storylines."""
 import sys
 import time
 import traceback
 from datetime import datetime, timedelta
 
-from . import article, config, feeds, llm, prompts, telegram
+from . import article, config, llm, prompts, source, telegram
 from .store import TZ, Store, iso, slug, today
 
 TOPICS = {"models", "products", "policy", "business", "research", "hardware", "security", "other"}
@@ -31,46 +31,61 @@ def build_related(store, keys):
 
 def validate_critique(text):
     o = llm.parse_json(text)
+    if o.get("skip") is True:
+        return o
     c = o.get("critique") or {}
     if not str(c.get("verdict", "")).strip():
         raise ValueError("critique without verdict")
     return o
 
 
-# ------------------------------------------------------------------ one news item
+# ------------------------------------------------------------------ one channel post
 def critique_item(store, router, item):
-    body, full = article.full_text(item["link"], item["summary"] or item["title"], config.ARTICLE_MAX_CHARS)
+    """Critique one post and comment it. Returns the model used, or 'skipped'."""
+    body, full = "", False
+    if item.get("link") and item["link"] != item.get("post_link"):
+        body, full = article.full_text(item["link"], "", config.ARTICLE_MAX_CHARS)
     material = "\n".join([
-        f"TITLE: {item['title']}",
-        f"SOURCE: {item['source']} | PUBLISHED: {iso(item['published'])[:10]}",
-        f"ARTICLE TEXT ({'full article' if full else 'ONLY the short RSS summary — full text was not available'}):",
+        "CHANNEL POST (Persian, exactly what our readers saw):",
+        item["summary"],
+        "",
+        f"SOURCE: {item['source']} | LINK: {item['link'] or '-'} | PUBLISHED: {iso(item['published'])[:10]}",
+        f"ORIGINAL ARTICLE TEXT ({'full article' if full else 'not available — judge from the post only'}):",
         body or "-",
     ])
-    related = store.related_threads(item["title"] + " " + body[:1500], config.RELATED_THREADS)
+    related = store.related_threads(item["summary"] + " " + body[:1500], config.RELATED_THREADS)
     thread_list = "\n".join(f"{k} | {t}" for k, t in store.recent_thread_list()) or "(no storylines yet)"
     prompt = prompts.CRITIC.format(material=material, related=build_related(store, related), thread_list=thread_list)
 
     out, model = router.complete(config.CRITIC_CHAIN, prompt, temperature=0.6, validate=validate_critique)
+    if out.get("skip") is True:
+        return "skipped"
     crit, mem = out.get("critique") or {}, out.get("memory") or {}
-    title_fa = str(out.get("title_fa") or "").strip()
 
     entities = [str(e).lower().strip() for e in (mem.get("entities") or []) if str(e).strip()][:6]
     key = slug(mem.get("thread_key"))
     is_new = key and key not in store.threads
-    title_for_new = str(mem.get("new_thread_title") or title_fa or key).strip()
+    title_for_new = str(mem.get("new_thread_title") or item["title"] or key).strip()[:80]
     key = store.attach(key, title_for_new if is_new else "", entities)
     thread_title = store.threads[key]["title"] if key else ""
 
-    telegram.send(telegram.build_message(item, title_fa, crit, thread_title, model, full))
+    try:
+        telegram.send(telegram.build_comment(crit, thread_title), item["chat_id"], reply_to=item["reply_to"])
+    except telegram.TelegramError as e:
+        if "not found" in str(e).lower():   # the post was deleted meanwhile
+            print("post was deleted, skipping:", item["title"])
+            return "skipped"
+        raise
 
     now = iso()
-    store.add_event({"id": item["id"], "date": iso(item["published"]), "logged": now, "thread_key": key, "title": item["title"],
-                     "title_fa": title_fa, "source": item["source"], "link": item["link"],
-                     "entities": entities, "topic": mem.get("topic") if mem.get("topic") in TOPICS else "other",
-                     "fact": str(mem.get("fact") or title_fa or item["title"]).strip()})
-    store.add_critique({"id": item["id"], "date": now, "thread_key": key, "title_fa": title_fa,
+    store.add_event({"id": item["id"], "date": iso(item["published"]), "logged": now, "thread_key": key,
+                     "title": item["title"], "title_fa": item["title"], "source": item["source"],
+                     "link": item["link"], "post": item.get("post_link", ""), "entities": entities,
+                     "topic": mem.get("topic") if mem.get("topic") in TOPICS else "other",
+                     "fact": str(mem.get("fact") or item["title"]).strip()})
+    store.add_critique({"id": item["id"], "date": now, "thread_key": key, "title_fa": item["title"],
                         "verdict": str(crit.get("verdict", "")).strip(), "stance": str(crit.get("stance", "")).strip(),
-                        "model": model, "full_text": full})
+                        "model": model, "full_text": full, "post": item.get("post_link", "")})
     return model
 
 
@@ -124,7 +139,10 @@ def nightly(store, router, target_day):
               f"🧭 مسیرهای به‌روزشده: {telegram.fa(done)} از {telegram.fa(len(store.threads))}"]
     if usage:
         report.append("🔋 مصرف مدل‌ها: " + "، ".join(f"{k} {telegram.fa(v)}" for k, v in usage.items()))
-    telegram.send("\n".join(report))
+    if config.TELEGRAM_ALERT_CHAT_ID:
+        telegram.send("\n".join(report), config.TELEGRAM_ALERT_CHAT_ID)
+    else:
+        print("\n".join(report))
     store.state["last_nightly"] = target_day
 
 
@@ -137,21 +155,26 @@ def main():
         telegram.alert("هیچ کلید API تنظیم نشده است (CRITIC_GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY).")
         sys.exit(1)
 
-    items, feed_errors = feeds.fetch_all()
-    added = store.enqueue(items)
-    dropped = store.drop_stale()
-    print(f"feeds: {len(items)} recent items, {added} new queued, {dropped} stale dropped, "
-          f"{len(store.state['queue'])} in queue; feed errors: {len(feed_errors)}")
-    for e in feed_errors:
-        print("  feed error:", e)
-    store.save()
+    # posts queued by the old RSS version cannot be commented on: drop them once
+    store.state["queue"] = [q for q in store.state["queue"] if q.get("reply_to")]
 
     tg_problem = telegram.check()
     if tg_problem:
-        # Do not spend model quota on critiques that cannot be delivered.
-        print("TELEGRAM PROBLEM, skipping critiques this run:", tg_problem)
+        # Do not read updates or spend model quota while the bot cannot comment.
+        print("TELEGRAM PROBLEM, skipping this run:", tg_problem)
         telegram.alert(tg_problem)
+        store.save()
         return
+
+    items, err = source.fetch_posts(store)
+    if err:
+        print("could not read new posts:", err)
+        telegram.alert("خواندن پست‌های جدید ممکن نشد: " + err)
+    added = store.enqueue(items)
+    dropped = store.drop_stale()
+    print(f"posts: {len(items)} new channel posts, {added} queued, {dropped} stale dropped, "
+          f"{len(store.state['queue'])} in queue")
+    store.save()
 
     processed = 0
     for item in store.next_items():
@@ -164,8 +187,11 @@ def main():
         try:
             model = critique_item(store, router, item)
             store.done(item["id"])
-            processed += 1
-            print(f"critiqued [{model}] {item['title']}")
+            if model == "skipped":
+                print(f"skipped (not a news post) {item['title']}")
+            else:
+                processed += 1
+                print(f"commented [{model}] {item['title']}")
         except llm.AllProvidersFailed as e:
             print("all models failed, will retry next run:", e)
             item["tries"] -= 1   # not the item's fault
@@ -182,9 +208,6 @@ def main():
         except Exception:
             print("nightly failed:\n" + traceback.format_exc())
         store.save()
-
-    if len(feed_errors) == len(config.FEEDS):
-        telegram.alert("هیچ‌کدام از فیدها خوانده نشد. خطای اول:\n" + feed_errors[0][:300])
 
 
 if __name__ == "__main__":
