@@ -45,7 +45,7 @@ PROVIDERS = {
     "groq":              {"daily_cap": 150, "min_interval": 35},
     "openrouter":        {"daily_cap": 45,  "min_interval": 5},
 }
-CRITIC_CHAIN = ["gemini-flash", "groq", "gemini-flash-lite", "openrouter"]
+CRITIC_CHAIN = ["gemini-flash", "groq", "openrouter"]   # no Flash-Lite: if Flash is busy, the post waits for the next run
 SUMMARY_CHAIN = ["gemini-flash-lite", "groq", "openrouter"]
 
 # Optional model overrides. Empty = pick automatically from the provider's model list.
