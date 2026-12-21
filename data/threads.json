@@ -30,5 +30,21 @@
   "created": "2026-12-21T20:44:30+03:30",
   "updated": "2026-12-21T20:44:30+03:30",
   "events_count": 1
+ },
+ "anthropic-claude-safeguards": {
+  "key": "anthropic-claude-safeguards",
+  "title": "محدودیت‌های پژوهشی و حفاظتی مدل‌های Claude",
+  "entities": [
+   "anthropic",
+   "claude",
+   "opus",
+   "sam mccandlish"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-21T23:55:02+03:30",
+  "updated": "2026-12-21T23:55:02+03:30",
+  "events_count": 1
  }
 }

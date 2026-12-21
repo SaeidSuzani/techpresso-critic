@@ -104,7 +104,7 @@
  "queue": [],
  "usage": {
   "2026-12-21": {
-   "gemini-flash": 2,
+   "gemini-flash": 3,
    "gemini-flash-lite": 2
   }
  },
