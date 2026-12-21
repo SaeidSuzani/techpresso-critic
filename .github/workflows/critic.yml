@@ -3,7 +3,12 @@ name: TechPresso Critic
 on:
   schedule:
     - cron: "*/20 * * * *"   # every 20 minutes; GitHub may delay scheduled runs a little
-  workflow_dispatch: {}     # "Run workflow" button for manual tests
+  workflow_dispatch:         # "Run workflow" button
+    inputs:
+      post:
+        description: "Optional: link of one channel post to critique now, e.g. https://t.me/Techpressoo/1794"
+        required: false
+        default: ""
 
 permissions:
   contents: write           # the run commits its memory (data/) back to the repo
@@ -29,6 +34,7 @@ jobs:
       - name: Run critic
         env:
           PYTHONUNBUFFERED: "1"
+          MANUAL_POST: ${{ inputs.post }}
           CRITIC_GEMINI_API_KEY: ${{ secrets.CRITIC_GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
