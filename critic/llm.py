@@ -147,7 +147,7 @@ class Router:
         errors = []
         for name in self.available(chain):
             p = self.providers[name]
-            for attempt in range(2):
+            for attempt in range(3):
                 try:
                     text = p.call(prompt, temperature)
                     self.store.count_usage(name)
@@ -157,9 +157,13 @@ class Router:
                     errors.append(f"{name}: quota ({e})")
                     break
                 except (ProviderError, ValueError) as e:
-                    errors.append(f"{name}: {e}")
-                    if attempt == 0:
-                        time.sleep(5)
+                    msg = str(e)
+                    errors.append(f"{name}: {msg[:160]}")
+                    if attempt == 2:
+                        break
+                    # overloaded / server error: back off longer before trying again
+                    busy = any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 502", "timed out"))
+                    time.sleep(25 * (attempt + 1) if busy else 5)
         raise AllProvidersFailed("; ".join(errors) or "no provider has budget left today")
 
 
