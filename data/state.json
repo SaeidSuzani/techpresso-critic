@@ -108,7 +108,8 @@
    "gemini-flash-lite": 2
   },
   "2026-12-22": {
-   "gemini-flash": 2
+   "gemini-flash": 2,
+   "gemini-flash-lite": 1
   }
  },
  "bootstrapped": true,
