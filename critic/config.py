@@ -1,8 +1,16 @@
 """All tunable settings live here. Secrets come from environment variables (GitHub Secrets)."""
 import os
 
-# ---------------------------------------------------------------- feeds
-# Same sources as the Tech Presso collector.
+# ---------------------------------------------------------------- telegram
+# The critic comments under every post of the main channel. Telegram copies each channel post
+# into the linked discussion group; the bot replies to that copy, which shows up as a comment.
+TELEGRAM_CHANNEL = os.getenv("TELEGRAM_CHANNEL") or "@Techpressoo"   # main channel
+TELEGRAM_GROUP = os.getenv("TELEGRAM_GROUP") or "@TechPreso"         # its discussion group
+MIN_POST_CHARS = 60          # shorter posts (stickers, one-liners) are not critiqued
+SKIP_MARKERS = ["#تبلیغ", "#تبلیغات", "#ad", "#sponsored", "#اطلاعیه"]   # never critique these posts
+
+# ---------------------------------------------------------------- feeds (not used any more)
+# Kept only for source names; the critic now reads the channel posts instead of RSS.
 FEEDS = [
     ("https://the-decoder.com/feed/", "news"),
     ("https://www.engadget.com/category/ai/feed/", "news"),
@@ -19,11 +27,11 @@ FEEDS = [
 
 MAX_AGE_HOURS = 168          # ignore feed items older than 7 days (mirror re-emits)
 BOOTSTRAP_QUEUE = 3          # on the very first run, critique only the newest N items
-QUEUE_MAX_AGE_HOURS = 72     # news waiting longer than this is dropped as stale
+QUEUE_MAX_AGE_HOURS = 24     # posts waiting longer than this are dropped as stale
 MAX_TRIES = 3                # per item, before it is dropped
 
 # ---------------------------------------------------------------- pacing
-MAX_PER_RUN = 3              # critiques per run (the workflow runs hourly)
+MAX_PER_RUN = 3              # critiques per run (the workflow runs every 20 minutes)
 NIGHTLY_MAX_THREADS = 8      # storyline summaries rewritten per night
 TIMEZONE = "Asia/Tehran"
 NIGHTLY_HOUR = 23            # nightly summary + report after this local hour
@@ -57,8 +65,7 @@ GEMINI_API_KEY = os.getenv("CRITIC_GEMINI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "@Hewolir")
-TELEGRAM_ALERT_CHAT_ID = os.getenv("TELEGRAM_ALERT_CHAT_ID", "")
+TELEGRAM_ALERT_CHAT_ID = os.getenv("TELEGRAM_ALERT_CHAT_ID", "")   # optional: errors + nightly report
 
 DRY_RUN = os.getenv("DRY_RUN", "") == "1"   # print messages instead of sending them
 DATA_DIR = os.getenv("CRITIC_DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), "data"))
