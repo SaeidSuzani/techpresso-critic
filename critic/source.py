@@ -73,3 +73,58 @@ def fetch_posts(store):
             "reply_to": m["message_id"],
         })
     return items, None
+
+
+# ---------------------------------------------------------------- manual run for one post
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+
+def _get(url):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "fa,en;q=0.8"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def manual_post(link):
+    """Build a queue item for any public channel post, e.g. https://t.me/Techpressoo/1794.
+
+    Telegram's public pages give the post text and, through the comments widget, the id of
+    the post's copy in the discussion group, so the comment lands under the right post.
+    """
+    import html as _html
+    m = re.match(r"https?://t\.me/(?:s/)?([A-Za-z0-9_]+)/(\d+)", (link or "").strip())
+    if not m:
+        raise ValueError(f"not a channel post link: {link!r}")
+    channel, msg_id = m.group(1), int(m.group(2))
+
+    page = _get(f"https://t.me/{channel}/{msg_id}?embed=1")
+    t = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)</div>', page)
+    if not t:
+        raise ValueError("post text not found (is the channel public and the link right?)")
+    raw = t.group(1)
+    links = [_html.unescape(u) for u in re.findall(r'href="([^"]+)"', raw)]
+    text = re.sub(r"<br\s*/?>", "\n", raw)
+    text = _html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+
+    disc = _get(f"https://t.me/{channel}/{msg_id}?embed=1&discussion=1")
+    d = re.search(r'data-post-id="(\d+)"', disc)
+    if not d:
+        raise ValueError("this post has no comments section (or it could not be read)")
+
+    urls = [u for u in links + URL_RE.findall(text) if u.startswith("http")
+            and not re.match(r"https?://(t\.me|telegram\.me)/", u)]
+    return {
+        "id": f"manual-{channel}-{msg_id}",
+        "title": text.split("\n")[0].strip()[:200],
+        "summary": text[:3000],
+        "link": urls[0] if urls else f"https://t.me/{channel}/{msg_id}",
+        "post_link": f"https://t.me/{channel}/{msg_id}",
+        "source": source_name(urls[0]) if urls else "TechPresso",
+        "kind": "post",
+        "published": time.time(),
+        "chat_id": config.TELEGRAM_GROUP,
+        "reply_to": int(d.group(1)),
+        "queued_at": 0,     # goes to the front of the queue
+        "tries": 0,
+    }
