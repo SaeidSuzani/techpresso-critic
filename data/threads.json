@@ -1,1 +1,34 @@
-{}
+{
+ "openai-gpt-ada": {
+  "key": "openai-gpt-ada",
+  "title": "توسعه مدل GPT-Ada و برنامه Voyager",
+  "entities": [
+   "openai",
+   "voyager",
+   "gpt-ada",
+   "gpt-6.3-astra",
+   "codex",
+   "semianalysis"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-21T20:43:00+03:30",
+  "updated": "2026-12-21T20:45:06+03:30",
+  "events_count": 3
+ },
+ "openai-eim1-research": {
+  "key": "openai-eim1-research",
+  "title": "پژوهش‌های مدل EIM1 در OpenAI",
+  "entities": [
+   "openai",
+   "eim1"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-21T20:44:30+03:30",
+  "updated": "2026-12-21T20:44:30+03:30",
+  "events_count": 1
+ }
+}
