@@ -1,0 +1,48 @@
+name: TechPresso Critic
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour at :17 (UTC); GitHub may delay scheduled runs a little
+  workflow_dispatch: {}     # "Run workflow" button for manual tests
+
+permissions:
+  contents: write           # the run commits its memory (data/) back to the repo
+
+concurrency:
+  group: techpresso-critic
+  cancel-in-progress: false
+
+jobs:
+  critic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run critic
+        env:
+          CRITIC_GEMINI_API_KEY: ${{ secrets.CRITIC_GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '@Hewolir' }}
+          TELEGRAM_ALERT_CHAT_ID: ${{ vars.TELEGRAM_ALERT_CHAT_ID }}
+        run: python -m critic
+
+      - name: Save memory
+        if: always()
+        run: |
+          git config user.name  "techpresso-critic"
+          git config user.email "techpresso-critic@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no memory changes"; exit 0; fi
+          git commit -m "critic: update memory"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
