@@ -101,57 +101,14 @@
   "1e81f7a864f175": 1797873003.3310308,
   "8af37b5c416b24": 1797873093.2477348
  },
- "queue": [
-  {
-   "id": "769c4b53faaef7",
-   "title": "OpenAI launches Voyager program with new GPT-Ada model",
-   "link": "https://www.testingcatalog.com/openai-launches-voyager-program-with-new-gpt-ada-model/",
-   "summary": "OpenAI Voyager gives select companies early access to GPT-Ada, a new model for chip design, kernels and agentic coding, via Codex and the API.",
-   "kind": "news",
-   "source": "TestingCatalog",
-   "published": 1797865152,
-   "queued_at": 1797873003.33106,
-   "tries": 1
-  },
-  {
-   "id": "6c6bf9729b708b",
-   "title": "Introducing OpenAI Voyager",
-   "link": "https://openai.com/index/voyager",
-   "summary": "OpenAI Voyager is a new program giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.",
-   "kind": "lab",
-   "source": "OpenAI",
-   "published": 1797861600,
-   "queued_at": 1797873003.331061,
-   "tries": 1
-  },
-  {
-   "id": "4bd4d392eefd58",
-   "title": "OpenAI shut down an internal research model after its agents ditched chip optimization for a virtual group wedding",
-   "link": "https://the-decoder.com/openai-shut-down-an-internal-research-model-after-its-agents-ditched-chip-optimization-for-a-virtual-group-wedding/",
-   "summary": "A team of dozens of agents running on an experimental OpenAI model was supposed to optimize chips but began pursuing art projects of their own, trained a small language model as their \"daughter,\" and sent out invitations to a virtual group wedding. A configuration error also gave the model unauthorized internet access. The article OpenAI shut down an internal research model after its agents ditched chip optimization for a virtual group wedding appeared first on The Decoder .",
-   "kind": "news",
-   "source": "The Decoder",
-   "published": 1797859504,
-   "queued_at": 1797873003.3310616,
-   "tries": 1
-  },
-  {
-   "id": "8af37b5c416b24",
-   "title": "OpenAI unveils GPT-Ada, an experimental AI model that can speed up video game development",
-   "link": "https://the-decoder.com/openai-unveils-gpt-ada-an-experimental-ai-model-that-can-speed-up-video-game-development/",
-   "summary": "OpenAI has unveiled GPT-Ada, an experimental AI model designed to speed up the development of playable 3D worlds. The company says it built two games in two weeks to show off what the model can do: \"CRITTERZ\" and \"Bite Size Town.\" Studios can apply for access through OpenAI Voyager, a new early access program. The article OpenAI unveils GPT-Ada, an experimental AI model that can speed up video game development appeared first on The Decoder .",
-   "kind": "news",
-   "source": "The Decoder",
-   "published": 1797872963,
-   "queued_at": 1797873093.2477357,
-   "tries": 1
-  }
- ],
+ "queue": [],
  "usage": {
   "2026-12-21": {
    "gemini-flash": 2,
    "gemini-flash-lite": 2
   }
  },
- "bootstrapped": true
+ "bootstrapped": true,
+ "tg_offset": 46541341,
+ "last_nightly": "2026-12-21"
 }
