@@ -1,4 +1,5 @@
 """One run of the critic: read new channel posts -> comment a critique under each -> (at night) summarise storylines."""
+import os
 import sys
 import time
 import traceback
@@ -165,6 +166,17 @@ def main():
         telegram.alert(tg_problem)
         store.save()
         return
+
+    manual = os.getenv("MANUAL_POST", "").strip()
+    if manual:   # "Run workflow" with a post link: critique that one post now
+        try:
+            item = source.manual_post(manual)
+            store.state["queue"] = [q for q in store.state["queue"] if q["id"] != item["id"]]
+            store.state["queue"].insert(0, item)
+            print(f"manual post queued: {item['post_link']} -> comment under group message {item['reply_to']}")
+        except Exception as e:
+            print("manual post failed:", e)
+            telegram.alert(f"اجرای دستی برای {manual} ممکن نشد: {e}")
 
     items, err = source.fetch_posts(store)
     if err:
