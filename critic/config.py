@@ -66,6 +66,7 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_ALERT_CHAT_ID = os.getenv("TELEGRAM_ALERT_CHAT_ID", "")   # optional: errors + nightly report
+CUSTOM_EMOJI_IDS = os.getenv("CUSTOM_EMOJI_IDS", "")   # optional: "🙄=id,🔥=id" premium emoji ids
 
 DRY_RUN = os.getenv("DRY_RUN", "") == "1"   # print messages instead of sending them
 DATA_DIR = os.getenv("CRITIC_DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), "data"))
