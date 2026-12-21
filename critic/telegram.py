@@ -29,9 +29,9 @@ def _items(v):
     return "\n".join(out)
 
 
-def build_message(item, title_fa, crit, thread_title, model, full_text):
-    parts = ["🧐 <b>نقد منتقد تک‌پرسو</b>",
-             f"<b>{esc(title_fa or item['title'])}</b>",
+def build_comment(crit, thread_title):
+    """The critic's comment under a channel post (the post itself is right above it)."""
+    parts = ["🧐 <b>نظر منتقد تک‌پرسو</b>",
              f"⚖️ <b>جمع‌بندی:</b> {esc(crit.get('verdict'))}"]
     if crit.get("new"):
         parts.append(f"🆕 <b>چه چیزی واقعاً تازه است:</b> {esc(crit['new'])}")
@@ -45,8 +45,6 @@ def build_message(item, title_fa, crit, thread_title, model, full_text):
         parts.append(f"🧭 <b>در مسیر{where}:</b> {esc(crit['context'])}")
     if crit.get("stance"):
         parts.append(f"📌 <b>موضع منتقد:</b> {esc(crit['stance'])}")
-    parts.append(f"📰 {esc(item.get('source'))}\n🔗 {esc(item['link'])}")
-    parts.append(f"<i>مدل: {esc(model)} · {'متن کامل خبر' if full_text else 'فقط خلاصهٔ RSS'}</i>")
     msg = "\n\n".join(parts)
     return msg if len(msg) <= 4000 else msg[:3990] + "…"
 
@@ -70,31 +68,47 @@ def _api(method, body):
 
 
 def check():
-    """Return None if the bot can post to the channel, otherwise a human-readable reason."""
+    """Return None if the bot can read channel posts in the group and reply there, else a reason."""
     if config.DRY_RUN or not config.TELEGRAM_BOT_TOKEN:
         return None
+    group = config.TELEGRAM_GROUP
     try:
         me = _api("getMe", {})
-        _api("getChat", {"chat_id": config.TELEGRAM_CHAT_ID})
-        member = _api("getChatMember", {"chat_id": config.TELEGRAM_CHAT_ID, "user_id": me["id"]})
+        chat = _api("getChat", {"chat_id": group})
+        member = _api("getChatMember", {"chat_id": group, "user_id": me["id"]})
     except TelegramError as e:
-        return f"ربات به کانال {config.TELEGRAM_CHAT_ID} دسترسی ندارد ({e})"
+        return f"ربات به گروه {group} دسترسی ندارد؛ ربات را به گروه اضافه و ادمین کنید ({e})"
     status = (member or {}).get("status")
-    if status == "creator":
-        return None
-    if status != "administrator":
-        return f"ربات @{me.get('username')} در کانال {config.TELEGRAM_CHAT_ID} ادمین نیست (وضعیت: {status})"
-    if member.get("can_post_messages") is False:
-        return f"ربات @{me.get('username')} ادمین است ولی اجازهٔ Post Messages ندارد"
+    if status in ("left", "kicked") or status is None:
+        return f"ربات @{me.get('username')} عضو گروه {group} نیست (وضعیت: {status})"
+    if status == "restricted" and member.get("can_send_messages") is False:
+        return f"ربات @{me.get('username')} در گروه {group} اجازهٔ ارسال پیام ندارد"
+    if status not in ("administrator", "creator") and not me.get("can_read_all_group_messages"):
+        return (f"ربات @{me.get('username')} در گروه {group} ادمین نیست و پست‌های کانال را نمی‌بیند؛ "
+                f"آن را ادمین گروه کنید")
+    try:   # informational: is this group really the channel's comment group?
+        ch = _api("getChat", {"chat_id": config.TELEGRAM_CHANNEL})
+        if ch.get("linked_chat_id") and ch["linked_chat_id"] != chat.get("id"):
+            print(f"warning: {config.TELEGRAM_CHANNEL} is linked to chat {ch['linked_chat_id']}, not {group}")
+    except TelegramError as e:
+        print("note: could not read the channel:", e)
     return None
 
 
-def send(text, chat_id=None, html_mode=True):
-    chat_id = chat_id or config.TELEGRAM_CHAT_ID
+def get_updates(offset):
+    body = {"timeout": 0, "allowed_updates": ["message"], "limit": 100}
+    if offset:
+        body["offset"] = offset
+    return _api("getUpdates", body)
+
+
+def send(text, chat_id, html_mode=True, reply_to=None):
     if config.DRY_RUN or not config.TELEGRAM_BOT_TOKEN:
-        print(f"\n----- [telegram -> {chat_id}] -----\n{text}\n")
+        print(f"\n----- [telegram -> {chat_id} reply_to={reply_to}] -----\n{text}\n")
         return
     body = {"chat_id": chat_id, "text": text, "disable_web_page_preview": True}
+    if reply_to:
+        body["reply_parameters"] = {"message_id": reply_to}
     if html_mode:
         body["parse_mode"] = "HTML"
     try:
@@ -102,7 +116,7 @@ def send(text, chat_id=None, html_mode=True):
     except TelegramError as e:
         if html_mode and "parse entities" in str(e):   # broken HTML: resend as plain text
             plain = re.sub(r"<[^>]+>", "", text)
-            return send(html.unescape(plain), chat_id, html_mode=False)
+            return send(html.unescape(plain), chat_id, html_mode=False, reply_to=reply_to)
         raise
 
 
