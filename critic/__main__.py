@@ -146,6 +146,13 @@ def main():
         print("  feed error:", e)
     store.save()
 
+    tg_problem = telegram.check()
+    if tg_problem:
+        # Do not spend model quota on critiques that cannot be delivered.
+        print("TELEGRAM PROBLEM, skipping critiques this run:", tg_problem)
+        telegram.alert(tg_problem)
+        return
+
     processed = 0
     for item in store.next_items():
         if processed >= config.MAX_PER_RUN:
