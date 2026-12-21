@@ -127,7 +127,8 @@ def manual_post(link):
             g = _get(f"https://t.me/{group}/{gid}?embed=1")
         except Exception:
             continue
-        gt = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)</div>', g)
+        # the message's own text only: a reply's quote uses "js-message_reply_text" instead
+        gt = re.search(r'<div class="tgme_widget_message_text js-message_text[^"]*"[^>]*>([\s\S]*?)</div>', g)
         if gt and _norm(_html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", gt.group(1))))) == want:
             root = gid
             break
