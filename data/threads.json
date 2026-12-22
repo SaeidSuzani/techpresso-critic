@@ -177,5 +177,22 @@
   "created": "2026-12-22T18:46:35+03:30",
   "updated": "2026-12-22T19:16:34+03:30",
   "events_count": 2
+ },
+ "ai-coding-agents-mobile": {
+  "key": "ai-coding-agents-mobile",
+  "title": "اپلیکیشن‌های موبایل ایجنت‌های کدنویسی",
+  "entities": [
+   "cognition",
+   "devin",
+   "apple",
+   "google",
+   "antigravity"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T20:48:53+03:30",
+  "updated": "2026-12-22T20:48:53+03:30",
+  "events_count": 1
  }
 }
