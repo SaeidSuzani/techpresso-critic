@@ -1,5 +1,6 @@
 """One run of the critic: read new channel posts -> comment a critique under each -> (at night) summarise storylines."""
 import os
+import re
 import sys
 import time
 import traceback
@@ -30,12 +31,19 @@ def build_related(store, keys):
     return "\n\n".join(blocks)
 
 
+FOREIGN_SCRIPT = re.compile(r"[\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]")
+
+
 def validate_critique(text):
     o = llm.parse_json(text)
     if o.get("skip") is True:
         return o
-    if len(str(o.get("comment", "")).strip()) < 40:
+    comment = str(o.get("comment", "")).strip()
+    if len(comment) < 40:
         raise ValueError("reply without a real comment")
+    # some free models slip Russian / Chinese / Korean words into Persian text: reject and retry
+    if FOREIGN_SCRIPT.search(comment + str(o.get("verdict", ""))):
+        raise ValueError("comment contains Cyrillic/CJK words")
     return o
 
 
