@@ -47,20 +47,22 @@ def _version(name):
 
 
 def discover_gemini(api_key):
-    """Pick the newest stable Flash and Flash-Lite models this key can use."""
-    flash, lite = config.GEMINI_FLASH_MODEL, config.GEMINI_LITE_MODEL
-    if flash and lite:
-        return flash, lite
+    """Pick the newest stable Flash, the previous Flash (backup when the newest is overloaded)
+    and the newest Flash-Lite that this key can use."""
+    flash, flash2, lite = config.GEMINI_FLASH_MODEL, config.GEMINI_FLASH2_MODEL, config.GEMINI_LITE_MODEL
+    if flash and flash2 and lite:
+        return flash, flash2, lite
     try:
         res = _http(f"{GEMINI_BASE}/models?pageSize=1000", headers={"x-goog-api-key": api_key}, timeout=30)
     except Exception:
-        return flash or "gemini-flash-latest", lite or "gemini-flash-lite-latest"
+        return flash or "gemini-flash-latest", flash2, lite or "gemini-flash-lite-latest"
     names = [m["name"].removeprefix("models/") for m in res.get("models", [])
              if "generateContent" in m.get("supportedGenerationMethods", [])]
     flashes = sorted([n for n in names if re.fullmatch(r"gemini-\d+(\.\d+)?-flash", n)], key=_version, reverse=True)
     lites = sorted([n for n in names if re.fullmatch(r"gemini-\d+(\.\d+)?-flash-lite", n)], key=_version, reverse=True)
-    return (flash or (flashes[0] if flashes else "gemini-flash-latest"),
-            lite or (lites[0] if lites else "gemini-flash-lite-latest"))
+    flash = flash or (flashes[0] if flashes else "gemini-flash-latest")
+    flash2 = flash2 or next((n for n in flashes if n != flash), "")
+    return flash, flash2, lite or (lites[0] if lites else "gemini-flash-lite-latest")
 
 
 PREFERRED_FREE = ["deepseek", "qwen", "llama-3.3-70b", "gpt-oss", "gemma", "mistral"]
@@ -125,8 +127,10 @@ class Router:
         self.providers = {}
         self.exhausted = set()
         if config.GEMINI_API_KEY:
-            flash, lite = discover_gemini(config.GEMINI_API_KEY)
+            flash, flash2, lite = discover_gemini(config.GEMINI_API_KEY)
             self.providers["gemini-flash"] = Provider("gemini-flash", "gemini", flash, config.GEMINI_API_KEY, GEMINI_BASE)
+            if flash2:
+                self.providers["gemini-flash-2"] = Provider("gemini-flash-2", "gemini", flash2, config.GEMINI_API_KEY, GEMINI_BASE)
             self.providers["gemini-flash-lite"] = Provider("gemini-flash-lite", "gemini", lite, config.GEMINI_API_KEY, GEMINI_BASE)
         if config.GROQ_API_KEY:
             self.providers["groq"] = Provider("groq", "openai", config.GROQ_MODEL, config.GROQ_API_KEY, GROQ_BASE)
@@ -159,11 +163,11 @@ class Router:
                 except (ProviderError, ValueError) as e:
                     msg = str(e)
                     errors.append(f"{name}: {msg[:160]}")
-                    if attempt == 2:
-                        break
-                    # overloaded / server error: back off longer before trying again
+                    # overloaded / server error: one short retry, then move on to the next model
                     busy = any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 502", "timed out"))
-                    time.sleep(25 * (attempt + 1) if busy else 5)
+                    if attempt == 2 or (busy and attempt == 1):
+                        break
+                    time.sleep(15 if busy else 5)
         raise AllProvidersFailed("; ".join(errors) or "no provider has budget left today")
 
 
