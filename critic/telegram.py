@@ -36,14 +36,19 @@ def _bare(e):
     return (e or "").replace("\ufe0f", "").strip()
 
 
+RLM = "\u200f"
+
+
 def build_comment(comment, mood="", emoji_ids=None):
     """The critic's comment: his mood emoji (animated when the group's emoji pack has it), then his words."""
     mood = mood if _bare(mood) in {_bare(m) for m in MOODS} else "🧐"
     eid = (emoji_ids or {}).get(_bare(mood))
     head = f'<tg-emoji emoji-id="{eid}">{mood}</tg-emoji>' if eid else mood
     paras = [p.strip() for p in re.split(r"\n\s*\n", str(comment or "").strip()) if p.strip()]
-    body = "\n\n".join(esc(re.sub(r"\s*\n\s*", " ", p)) for p in paras)
-    msg = f"{head} {body}"
+    # RLM (U+200F) at the start of the message and of every paragraph keeps the text right-to-left
+    # even when a paragraph starts with a Latin name like "Moonshot" or "OpenAI"
+    body = "\n\n".join(RLM + esc(re.sub(r"\s*\n\s*", " ", p)) for p in paras)
+    msg = f"{RLM}{head} {body}"
     return msg if len(msg) <= 4000 else msg[:3990] + "…"
 
 
