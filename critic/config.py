@@ -41,15 +41,17 @@ NIGHTLY_HOUR = 23            # nightly summary + report after this local hour
 # min_interval = seconds between two calls to the same provider (per-minute limits).
 PROVIDERS = {
     "gemini-flash":      {"daily_cap": 18,  "min_interval": 13},
+    "gemini-flash-2":    {"daily_cap": 18,  "min_interval": 13},   # previous Flash, used when the newest is overloaded
     "gemini-flash-lite": {"daily_cap": 300, "min_interval": 13},
     "groq":              {"daily_cap": 150, "min_interval": 35},
     "openrouter":        {"daily_cap": 45,  "min_interval": 5},
 }
-CRITIC_CHAIN = ["gemini-flash", "groq", "openrouter"]   # no Flash-Lite: if Flash is busy, the post waits for the next run
+CRITIC_CHAIN = ["gemini-flash", "gemini-flash-2", "groq", "openrouter"]   # no Flash-Lite: if every Flash is busy, the post waits
 SUMMARY_CHAIN = ["gemini-flash-lite", "groq", "openrouter"]
 
 # Optional model overrides. Empty = pick automatically from the provider's model list.
 GEMINI_FLASH_MODEL = os.getenv("GEMINI_FLASH_MODEL", "")
+GEMINI_FLASH2_MODEL = os.getenv("GEMINI_FLASH2_MODEL", "")
 GEMINI_LITE_MODEL = os.getenv("GEMINI_LITE_MODEL", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "")
