@@ -47,5 +47,36 @@
   "created": "2026-12-21T23:55:02+03:30",
   "updated": "2026-12-22T00:30:09+03:30",
   "events_count": 4
+ },
+ "mistral-voice-models": {
+  "key": "mistral-voice-models",
+  "title": "مدل‌های صوتی و ایجنت‌های Mistral",
+  "entities": [
+   "mistral",
+   "voxtral",
+   "elevenlabs"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T13:45:00+03:30",
+  "updated": "2026-12-22T13:45:00+03:30",
+  "events_count": 1
+ },
+ "openai-cybersecurity-models": {
+  "key": "openai-cybersecurity-models",
+  "title": "مدل‌های امنیتی و برنامه Daybreak شرکت OpenAI",
+  "entities": [
+   "openai",
+   "gpt-6.2 cyber",
+   "gpt-6.3 astra",
+   "daybreak"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T13:46:28+03:30",
+  "updated": "2026-12-22T13:46:28+03:30",
+  "events_count": 1
  }
 }

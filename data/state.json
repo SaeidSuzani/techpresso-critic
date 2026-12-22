@@ -109,34 +109,6 @@
  },
  "queue": [
   {
-   "id": "tg--1004240675858-3938",
-   "title": "‏📌 شرکت Mistral مدل‌های تبدیل صوت به متن و تولید صدای Voxtral 3.1 را منتشر کرد",
-   "summary": "‏📌 شرکت Mistral مدل‌های تبدیل صوت به متن و تولید صدای Voxtral 3.1 را منتشر کرد\n\n‏شرکت Mistral مدل‌های جدید Voxtral 3.1 رو برای تبدیل صوت به متن، متن به صوت و مکالمه لحظه‌ای عرضه کرده. این مجموعه روی API میسترا در اتحادیه اروپا و آمریکا در دسترسه و توسعه‌دهنده‌ها می‌تونن با Voice Agent SDK ایجنت‌های صوتی بسازن.\n\n‏جالب‌ترین بخشش کیفیت و دقت بالای مدل‌هاست؛ نسخه Small Transcribe نسبت به ElevenLabs Scribe v3 خطای 37 درصد کمتری داره و مدل Mini TTS هم با رتبه Elo 1344 هم‌سطح Eleven v4 شده، در حالی که هزینه‌اش حدود یک‌ششمه.\n\n‏فقط یه نکته: قیمت مدل Mini TTS معادل 13 دلار به ازای هر میلیون کاراکتره و مدل‌های جدید با حفظ قیمت قبلی عرضه شدن.\n\n📰 Source\n📬 @Techpressoo",
-   "link": "https://testingcatalog.com/mistral-launches-voxtral-3-1-transcription-and-voice-models",
-   "post_link": "https://t.me/Techpressoo/1795",
-   "source": "TestingCatalog",
-   "kind": "post",
-   "published": 1797888159,
-   "chat_id": -1004240675858,
-   "reply_to": 3938,
-   "queued_at": 1797905496.103491,
-   "tries": 0
-  },
-  {
-   "id": "tg--1004240675858-3940",
-   "title": "‏📌 شرکت OpenAI مدل GPT-6.2 Cyber را برای متخصصان امنیت سایبری منتشر کرد",
-   "summary": "‏📌 شرکت OpenAI مدل GPT-6.2 Cyber را برای متخصصان امنیت سایبری منتشر کرد\n\n‏شرکت OpenAI مدل جدید GPT-6.2 Cyber رو برای تیم‌های منتخب در برنامه Daybreak Red منتشر کرده و همزمان محدودیت‌های مدل‌هاش رو برای متخصصان امنیت سایبری کاهش داده. این مدل برای کمک به تست‌های نفوذ و امن‌سازی ساخته شده.\n\n‏جالب‌ترین بخشش عملکردش تو بنچمارک‌هاست؛ تو ExploitBench Plus امتیازی بالاتر از GPT-6.3 Astra و Claude Mythos 5.2 کسب کرده و تونسته آسیب‌پذیری‌های مهمی رو کشف کنه.\n\n‏فقط یه نکته: جزئیات قیمت‌گذاری مشخص نیست و داده‌ها نشون می‌دن که این مدل دو برابر توکن بیشتر نسبت به GPT-6.3 Astra مصرف کرده.\n\n📰 Source\n📬 @Techpressoo",
-   "link": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros",
-   "post_link": "https://t.me/Techpressoo/1796",
-   "source": "TechCrunch",
-   "kind": "post",
-   "published": 1797889291,
-   "chat_id": -1004240675858,
-   "reply_to": 3940,
-   "queued_at": 1797905496.1034923,
-   "tries": 0
-  },
-  {
    "id": "tg--1004240675858-3942",
    "title": "‏📌 شرکت Google اپلیکیشن بومی Google Antigravity را برای اندروید و iOS منتشر کرد",
    "summary": "‏📌 شرکت Google اپلیکیشن بومی Google Antigravity را برای اندروید و iOS منتشر کرد\n\n‏گوگل اپ موبایل Google Antigravity رو برای اندروید، iOS و iPadOS روی Google Play و App Store منتشر کرده تا بتونین ایجنت‌های کدنویسی رو از گوشی و تبلت مدیریت کنین. این اپ برای طرح‌های شخصی Free تا Ultra و برخی اکانت‌های Workspace در دسترسه.\n\n‏جالب‌ترین بخشش ترکیب اجرای ابری و کنترل سیستم شخصی در یه داشبورد زنده‌ست؛ می‌شه تسک‌ها رو در sandbox ابری روی GitHub اجرا کرد یا با WebRTC رمزنگاری‌شده به دسکتاپ وصل شد، diff کدها رو دید و با یه دست دستورات رو تایید کرد. روی تبلت و گوشی‌های تاشو هم نمای دوپنله داره.\n\n‏فقط یه نکته: اکانت‌های Gemini Enterprise روی موبایل پشتیبانی نمی‌شن و این اپ در منطقه اقتصادی اروپا، بریتانیا و سوئیس در دسترس نیست.\n\n📰 Source\n📬 @Techpressoo",
@@ -199,7 +171,7 @@
    "gemini-flash-lite": 2
   },
   "2026-12-22": {
-   "gemini-flash": 2,
+   "gemini-flash": 4,
    "gemini-flash-lite": 1
   }
  },
