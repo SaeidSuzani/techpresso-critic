@@ -65,9 +65,9 @@ def discover_gemini(api_key):
     return flash, flash2, lite or (lites[0] if lites else "gemini-flash-lite-latest")
 
 
-# strongest multilingual free models first; Google-hosted ones last (they share Gemini's overload)
-PREFERRED_FREE = ["glm", "nemotron-3-ultra", "deepseek", "qwen", "nemotron-3.5-super", "llama-3.3-70b",
-                  "gpt-oss", "gemma-4-31b", "gemma", "mistral"]
+# best Persian writers first (Nemotron sometimes mixes in Russian words, so it comes later)
+PREFERRED_FREE = ["glm", "deepseek", "qwen", "gemma-4-31b", "nemotron-3-ultra", "llama-3.3-70b",
+                  "gpt-oss", "nemotron-3.5-super", "gemma", "mistral"]
 SKIP_FREE = ("~", "toolcall", "1.7b", "nano", "lightning", "flint")
 
 
