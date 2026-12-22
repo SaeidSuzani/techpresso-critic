@@ -65,38 +65,58 @@ def discover_gemini(api_key):
     return flash, flash2, lite or (lites[0] if lites else "gemini-flash-lite-latest")
 
 
-PREFERRED_FREE = ["deepseek", "qwen", "llama-3.3-70b", "gpt-oss", "gemma", "mistral"]
+# strongest multilingual free models first; Google-hosted ones last (they share Gemini's overload)
+PREFERRED_FREE = ["glm", "nemotron-3-ultra", "deepseek", "qwen", "nemotron-3.5-super", "llama-3.3-70b",
+                  "gpt-oss", "gemma-4-31b", "gemma", "mistral"]
+SKIP_FREE = ("~", "toolcall", "1.7b", "nano", "lightning", "flint")
 
 
 def discover_openrouter(api_key):
+    """Return up to 4 free models to try in order (each one can be rate-limited on its own)."""
     if config.OPENROUTER_MODEL:
-        return config.OPENROUTER_MODEL
+        return [m.strip() for m in config.OPENROUTER_MODEL.split(",") if m.strip()]
     try:
         res = _http(f"{OPENROUTER_BASE}/models", headers={"Authorization": f"Bearer {api_key}"}, timeout=30)
     except Exception:
-        return ""
-    free = [m for m in res.get("data", []) if m.get("id", "").endswith(":free")
-            and (m.get("context_length") or 0) >= 32000]
+        return []
+    free = [m["id"] for m in res.get("data", []) if m.get("id", "").endswith(":free")
+            and (m.get("context_length") or 0) >= 32000
+            and not any(x in m["id"] for x in SKIP_FREE)]
+    picked = []
     for fam in PREFERRED_FREE:
-        for m in free:
-            if fam in m["id"]:
-                return m["id"]
-    return free[0]["id"] if free else ""
+        picked += [i for i in free if fam in i and i not in picked]
+    picked += [i for i in free if i not in picked]
+    return picked[:4]
 
 
 # ------------------------------------------------------------------ providers
 class Provider:
-    def __init__(self, name, kind, model, api_key, base):
+    def __init__(self, name, kind, model, api_key, base, fallbacks=()):
         self.name, self.kind, self.model, self.api_key, self.base = name, kind, model, api_key, base
+        self.fallbacks = [m for m in fallbacks if m != model]
         self.last_call = 0.0
 
     def call(self, prompt, temperature):
+        """Try the main model, then each fallback model on rate-limit / overload."""
+        models = [self.model] + self.fallbacks
+        for i, model in enumerate(models):
+            try:
+                text = self._call(model, prompt, temperature)
+                if i:  # remember the model that answered
+                    self.model, self.fallbacks = model, [m for m in models if m != model]
+                return text
+            except (QuotaError, ProviderError) as e:
+                if i == len(models) - 1:
+                    raise
+                print(f"  {self.name}: {model} failed ({str(e)[:80]}), trying {models[i + 1]}")
+
+    def _call(self, model, prompt, temperature):
         wait = config.PROVIDERS[self.name]["min_interval"] - (time.time() - self.last_call)
         if wait > 0:
             time.sleep(wait)
         self.last_call = time.time()
         if self.kind == "gemini":
-            res = _http(f"{self.base}/models/{self.model}:generateContent",
+            res = _http(f"{self.base}/models/{model}:generateContent",
                         {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                          "generationConfig": {"temperature": temperature, "maxOutputTokens": 8192,
                                               "responseMimeType": "application/json"}},
@@ -107,9 +127,9 @@ class Provider:
             parts = (cands[0].get("content") or {}).get("parts") or []
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         else:
-            body = {"model": self.model, "messages": [{"role": "user", "content": prompt}],
-                    "temperature": temperature, "max_tokens": 4096}
-            if "gpt-oss" in self.model and self.name == "groq":
+            body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                    "temperature": temperature, "max_tokens": 8192}
+            if "gpt-oss" in model and self.name == "groq":
                 body["reasoning_effort"] = "low"
             headers = {"Authorization": f"Bearer {self.api_key}"}
             if self.name == "openrouter":
@@ -135,12 +155,14 @@ class Router:
         if config.GROQ_API_KEY:
             self.providers["groq"] = Provider("groq", "openai", config.GROQ_MODEL, config.GROQ_API_KEY, GROQ_BASE)
         if config.OPENROUTER_API_KEY:
-            model = discover_openrouter(config.OPENROUTER_API_KEY)
-            if model:
-                self.providers["openrouter"] = Provider("openrouter", "openai", model, config.OPENROUTER_API_KEY, OPENROUTER_BASE)
+            models = discover_openrouter(config.OPENROUTER_API_KEY)
+            if models:
+                self.providers["openrouter"] = Provider("openrouter", "openai", models[0], config.OPENROUTER_API_KEY,
+                                                        OPENROUTER_BASE, fallbacks=models[1:])
 
     def describe(self):
-        return ", ".join(f"{k}={p.model}" for k, p in self.providers.items()) or "no providers configured"
+        return ", ".join(f"{k}={'|'.join([p.model] + p.fallbacks)}" for k, p in self.providers.items()) \
+            or "no providers configured"
 
     def available(self, chain):
         return [n for n in chain if n in self.providers and n not in self.exhausted
@@ -173,6 +195,7 @@ class Router:
 
 def parse_json(text):
     """Pull the first JSON object out of a model reply (handles ```json fences and stray prose)."""
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
     s, e = text.find("{"), text.rfind("}")
     if s < 0 or e <= s:
         raise ValueError("no JSON object in reply")
