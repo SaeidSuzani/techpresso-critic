@@ -78,5 +78,54 @@
   "created": "2026-12-22T13:46:28+03:30",
   "updated": "2026-12-22T13:46:28+03:30",
   "events_count": 1
+ },
+ "google-antigravity": {
+  "key": "google-antigravity",
+  "title": "اپلیکیشن موبایل Google Antigravity",
+  "entities": [
+   "google",
+   "antigravity",
+   "gemini",
+   "github",
+   "webrtc"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T14:47:32+03:30",
+  "updated": "2026-12-22T14:47:32+03:30",
+  "events_count": 1
+ },
+ "ai-agent-skills-supply-chain": {
+  "key": "ai-agent-skills-supply-chain",
+  "title": "حمله زنجیره تأمین مهارت‌های AI Agent",
+  "entities": [
+   "jfrog",
+   "skills-sh",
+   "github",
+   "ai-agents"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T14:48:42+03:30",
+  "updated": "2026-12-22T14:48:42+03:30",
+  "events_count": 1
+ },
+ "moonshot-kimi-models": {
+  "key": "moonshot-kimi-models",
+  "title": "مدل‌های Kimi شرکت Moonshot",
+  "entities": [
+   "moonshot",
+   "kimi-k3.2-flash",
+   "huawei",
+   "t-head"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T14:50:07+03:30",
+  "updated": "2026-12-22T14:50:07+03:30",
+  "events_count": 1
  }
 }
