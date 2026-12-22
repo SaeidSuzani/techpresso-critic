@@ -45,8 +45,8 @@
   "open_questions": "",
   "summarized_at": "",
   "created": "2026-12-21T23:55:02+03:30",
-  "updated": "2026-12-22T00:30:09+03:30",
-  "events_count": 4
+  "updated": "2026-12-22T15:02:53+03:30",
+  "events_count": 5
  },
  "mistral-voice-models": {
   "key": "mistral-voice-models",
@@ -126,6 +126,22 @@
   "summarized_at": "",
   "created": "2026-12-22T14:50:07+03:30",
   "updated": "2026-12-22T14:50:07+03:30",
+  "events_count": 1
+ },
+ "meta-muse-agent": {
+  "key": "meta-muse-agent",
+  "title": "ایجنت Muse و شبکه اشتراکی متا",
+  "entities": [
+   "meta",
+   "muse",
+   "muse-network",
+   "whatsapp"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-22T15:02:38+03:30",
+  "updated": "2026-12-22T15:02:38+03:30",
   "events_count": 1
  }
 }
