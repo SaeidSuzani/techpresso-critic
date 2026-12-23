@@ -214,5 +214,22 @@
   "created": "2026-12-23T02:20:51+03:30",
   "updated": "2026-12-23T02:20:51+03:30",
   "events_count": 1
+ },
+ "google-agent-ecosystem": {
+  "key": "google-agent-ecosystem",
+  "title": "اکوسیستم ایجنت‌های گوگل و GemJam",
+  "entities": [
+   "google",
+   "gemjam",
+   "antigravity",
+   "agent-skills",
+   "gemini-api"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-23T20:10:27+03:30",
+  "updated": "2026-12-23T20:10:27+03:30",
+  "events_count": 1
  }
 }
