@@ -8,14 +8,15 @@
    "gpt-ada",
    "gpt-6.3-astra",
    "codex",
-   "semianalysis"
+   "semianalysis",
+   "openai voyager"
   ],
   "summary": "",
   "open_questions": "",
   "summarized_at": "",
   "created": "2026-12-21T20:43:00+03:30",
-  "updated": "2026-12-21T20:45:06+03:30",
-  "events_count": 3
+  "updated": "2026-12-23T23:16:30+03:30",
+  "events_count": 4
  },
  "openai-eim1-research": {
   "key": "openai-eim1-research",
