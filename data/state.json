@@ -132,10 +132,11 @@
    "gemini-flash": 1
   },
   "2026-12-24": {
-   "gemini-flash": 2
+   "gemini-flash": 2,
+   "gemini-flash-lite": 3
   }
  },
  "bootstrapped": true,
  "tg_offset": 46541371,
- "last_nightly": "2026-12-23"
+ "last_nightly": "2026-12-24"
 }
