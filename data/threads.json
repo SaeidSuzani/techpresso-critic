@@ -249,5 +249,21 @@
   "created": "2026-12-24T14:46:58+03:30",
   "updated": "2026-12-24T14:46:58+03:30",
   "events_count": 1
+ },
+ "rabbit-r1-os": {
+  "key": "rabbit-r1-os",
+  "title": "گجت‌ها و سیستم‌عامل شرکت Rabbit",
+  "entities": [
+   "rabbit",
+   "rabbit r1",
+   "os3",
+   "jesse lyu"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-24T22:16:06+03:30",
+  "updated": "2026-12-24T22:16:06+03:30",
+  "events_count": 1
  }
 }
