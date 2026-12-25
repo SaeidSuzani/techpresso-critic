@@ -265,5 +265,21 @@
   "created": "2026-12-24T22:16:06+03:30",
   "updated": "2026-12-24T22:16:06+03:30",
   "events_count": 1
+ },
+ "openai-chatgpt-search": {
+  "key": "openai-chatgpt-search",
+  "title": "شخصی‌سازی جستجوی چت‌جی‌پی‌تی",
+  "entities": [
+   "openai",
+   "chatgpt",
+   "bing",
+   "memory"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-25T18:34:02+03:30",
+  "updated": "2026-12-25T18:34:02+03:30",
+  "events_count": 1
  }
 }
