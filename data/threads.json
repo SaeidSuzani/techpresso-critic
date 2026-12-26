@@ -284,5 +284,19 @@
   "created": "2026-12-25T18:34:02+03:30",
   "updated": "2026-12-25T18:34:02+03:30",
   "events_count": 1
+ },
+ "alibaba-happyshrimp-model": {
+  "key": "alibaba-happyshrimp-model",
+  "title": "مدل موسیقی HappyShrimp 2.0",
+  "entities": [
+   "alibaba",
+   "happyshrimp"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-26T15:37:18+03:30",
+  "updated": "2026-12-26T15:37:18+03:30",
+  "events_count": 1
  }
 }
