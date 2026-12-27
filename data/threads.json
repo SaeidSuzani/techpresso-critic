@@ -298,5 +298,19 @@
   "created": "2026-12-26T15:37:18+03:30",
   "updated": "2026-12-26T15:37:18+03:30",
   "events_count": 1
+ },
+ "openai-research": {
+  "key": "openai-research",
+  "title": "اثبات مسئله هزاره توسط هوش مصنوعی اوپن‌ای‌آی",
+  "entities": [
+   "openai",
+   "github"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-27T15:35:56+03:30",
+  "updated": "2026-12-27T15:35:56+03:30",
+  "events_count": 1
  }
 }
