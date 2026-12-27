@@ -135,10 +135,11 @@
    "gemini-flash-lite": 2
   },
   "2026-12-27": {
-   "openrouter": 1
+   "openrouter": 1,
+   "gemini-flash-lite": 1
   }
  },
  "bootstrapped": true,
  "tg_offset": 46541376,
- "last_nightly": "2026-12-26"
+ "last_nightly": "2026-12-27"
 }
