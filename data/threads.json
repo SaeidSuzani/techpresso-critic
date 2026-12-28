@@ -312,5 +312,22 @@
   "created": "2026-12-27T15:35:56+03:30",
   "updated": "2026-12-27T15:35:56+03:30",
   "events_count": 1
+ },
+ "anthropic-claude-privacy": {
+  "key": "anthropic-claude-privacy",
+  "title": "جمع‌آوری داده مخفی کلود دسکتاپ",
+  "entities": [
+   "anthropic",
+   "claude",
+   "umber finch",
+   "claude code",
+   "addy osmani"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-28T20:51:10+03:30",
+  "updated": "2026-12-28T20:51:10+03:30",
+  "events_count": 1
  }
 }
