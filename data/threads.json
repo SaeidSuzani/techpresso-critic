@@ -329,5 +329,21 @@
   "created": "2026-12-28T20:51:10+03:30",
   "updated": "2026-12-28T20:51:10+03:30",
   "events_count": 1
+ },
+ "anthropic-claude-judge": {
+  "key": "anthropic-claude-judge",
+  "title": "بنچمارک کد و قضاوتگر کلود",
+  "entities": [
+   "anthropic",
+   "claude-sonnet-4-6",
+   "gpt-5-4",
+   "senior-swe-bench"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-28T22:54:41+03:30",
+  "updated": "2026-12-28T22:54:41+03:30",
+  "events_count": 1
  }
 }
