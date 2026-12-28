@@ -345,5 +345,22 @@
   "created": "2026-12-28T22:54:41+03:30",
   "updated": "2026-12-28T22:54:41+03:30",
   "events_count": 1
+ },
+ "openai-codex-ios": {
+  "key": "openai-codex-ios",
+  "title": "پیش‌نمایش اپ iOS در کدکس کلود",
+  "entities": [
+   "openai",
+   "codex cloud",
+   "xcode",
+   "iphone",
+   "ipad"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-29T01:02:59+03:30",
+  "updated": "2026-12-29T01:02:59+03:30",
+  "events_count": 1
  }
 }
