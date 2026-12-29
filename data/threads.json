@@ -362,5 +362,19 @@
   "created": "2026-12-29T01:02:59+03:30",
   "updated": "2026-12-29T01:02:59+03:30",
   "events_count": 1
+ },
+ "sony-playstation-ai-privacy": {
+  "key": "sony-playstation-ai-privacy",
+  "title": "استفاده سونی از داده‌های کاربران پلی‌استیشن برای هوش مصنوعی",
+  "entities": [
+   "sony",
+   "playstation"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-29T20:33:37+03:30",
+  "updated": "2026-12-29T20:33:37+03:30",
+  "events_count": 1
  }
 }
