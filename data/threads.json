@@ -414,5 +414,19 @@
   "created": "2026-12-31T18:20:00+03:30",
   "updated": "2026-12-31T18:20:00+03:30",
   "events_count": 1
+ },
+ "bytedance-seedworld-models": {
+  "key": "bytedance-seedworld-models",
+  "title": "مدل‌های دنیای مجازی SeedWorld بایت‌دنس",
+  "entities": [
+   "bytedance",
+   "seedworld"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-31T18:47:34+03:30",
+  "updated": "2026-12-31T18:47:34+03:30",
+  "events_count": 1
  }
 }
