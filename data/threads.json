@@ -180,14 +180,18 @@
    "grok-4.8",
    "elon-musk",
    "connected-bots",
-   "grok-4.9"
+   "grok-4.9",
+   "elon musk",
+   "grok 5",
+   "spacex",
+   "tesla"
   ],
   "summary": "در آذر ۱۴۰۵ (دسامبر ۲۰۲۶)، شرکت SpaceXSI از تست قابلیت Connected Bots برای هماهنگی بین‌حسابی Grok با کنترل حریم‌خصوصی دوطرفه خبر داد. همچنین مدل Grok 4.8 با ۱.۷ تریلیون پارامتر در مرحله تقویت یادگیری قرار دارد و مدل‌های Grok 4.9 و نسخه ۳.۶T نیز در نقشه راه معرفی شدند. این رویدادها با تردید منتقد درباره فاصله وعده‌های ایلان ماسک تا انتشار واقعی مدل‌ها همراه بود.",
   "open_questions": "- آیا قابلیت Connected Bots با کنترل‌های حریم خصوصی ادعا شده عرضه خواهد شد؟\n- تاریخ دقیق انتشار مدل‌های Grok 4.8 و نسخه‌های جدیدتر ۳.۶T و ۴.۹ چه زمانی است؟",
   "summarized_at": "2026-12-22T23:17:48+03:30",
   "created": "2026-12-22T18:46:35+03:30",
-  "updated": "2026-12-22T19:16:34+03:30",
-  "events_count": 2
+  "updated": "2026-12-31T18:21:17+03:30",
+  "events_count": 3
  },
  "ai-coding-agents-mobile": {
   "key": "ai-coding-agents-mobile",
@@ -393,6 +397,22 @@
   "summarized_at": "2026-12-30T23:01:30+03:30",
   "created": "2026-12-29T23:47:14+03:30",
   "updated": "2026-12-29T23:47:14+03:30",
+  "events_count": 1
+ },
+ "alibaba-qwen-models": {
+  "key": "alibaba-qwen-models",
+  "title": "مدل‌های هوش مصنوعی Qwen علی‌بابا",
+  "entities": [
+   "alibaba",
+   "qwen-image-3-5",
+   "qwencloud",
+   "model-studio"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2026-12-31T18:20:00+03:30",
+  "updated": "2026-12-31T18:20:00+03:30",
   "events_count": 1
  }
 }
