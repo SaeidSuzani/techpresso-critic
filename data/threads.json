@@ -429,5 +429,21 @@
   "created": "2026-12-31T18:47:34+03:30",
   "updated": "2026-12-31T18:47:34+03:30",
   "events_count": 1
+ },
+ "openai-desktop-privacy": {
+  "key": "openai-desktop-privacy",
+  "title": "نقض حریم خصوصی و نشت داده در اپ دسکتاپ OpenAI",
+  "entities": [
+   "openai",
+   "chatgpt",
+   "codex",
+   "anthropic"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2027-01-01T13:32:46+03:30",
+  "updated": "2027-01-01T13:32:46+03:30",
+  "events_count": 1
  }
 }
