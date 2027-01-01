@@ -138,10 +138,6 @@
  },
  "queue": [],
  "usage": {
-  "2026-12-30": {
-   "openrouter": 3,
-   "gemini-flash-lite": 2
-  },
   "2026-12-31": {
    "gemini-flash-2": 1,
    "gemini-flash": 2,
