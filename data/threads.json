@@ -446,5 +446,19 @@
   "created": "2027-01-01T13:32:46+03:30",
   "updated": "2027-01-01T13:32:46+03:30",
   "events_count": 1
+ },
+ "plaud-data-breach": {
+  "key": "plaud-data-breach",
+  "title": "نشت داده کاربران Plaud",
+  "entities": [
+   "plaud",
+   "aws"
+  ],
+  "summary": "",
+  "open_questions": "",
+  "summarized_at": "",
+  "created": "2027-01-01T22:03:43+03:30",
+  "updated": "2027-01-01T22:03:43+03:30",
+  "events_count": 1
  }
 }
